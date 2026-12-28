@@ -18,7 +18,6 @@
         <button class="nav-item" data-view="interview"><span class="nav-icon">◉</span>情景模拟面试</button>
         <button class="nav-item" data-view="wrong"><span class="nav-icon">↻</span>错题复习 <span id="wrong-badge" class="nav-badge">0</span></button>
         <button class="nav-item" data-view="knowledge"><span class="nav-icon">▤</span>知识点</button>
-        <button class="nav-item" data-view="memo"><span class="nav-icon">⌁</span>速记手册</button>
       </nav>
       <div class="sidebar-bottom"><div class="local-note"><span class="local-dot"></span><div><b>本机浏览器缓存</b><small id="storage-label">进度只保存在此设备</small></div></div><button id="export-data" class="text-button">导出学习备份 <span>↗</span></button><button id="import-backup" class="text-button">导入学习备份 <span>＋</span></button></div>
     </aside>
@@ -38,7 +37,6 @@
           <div class="quick-grid">
             <button class="quick-card quick-primary" data-quick="mixed"><span class="quick-label">推荐练习</span><span class="quick-illustration">✦</span><b>来一组综合练习</b><small>从各模块抽题，检验整体掌握</small><span class="quick-arrow">→</span></button>
             <button class="quick-card" data-quick="wrong"><span class="quick-label">复习巩固</span><span class="quick-illustration peach-ink">↻</span><b>复习我的错题</b><small>从薄弱处出发，让记忆更牢固</small><span class="quick-arrow">→</span></button>
-            <button class="quick-card" data-quick="memo"><span class="quick-label">考前回顾</span><span class="quick-illustration mint-ink">⌁</span><b>浏览速记手册</b><small>提纲、易混点与命令速查</small><span class="quick-arrow">→</span></button>
           </div>
           <div class="section-heading module-heading"><div><div class="eyebrow">LEARNING MAP</div><h2>按模块探索</h2></div><span class="muted-label">选择模块即可开始练习</span></div>
           <div class="module-grid" id="home-modules"></div>
@@ -60,8 +58,6 @@
         <section class="view" id="view-wrong"><div class="page-intro"><div class="eyebrow">REVIEW & REMEMBER</div><h1>错题复习</h1><p class="lead">把曾经卡住的地方，变成下一次的把握。</p></div><div class="wrong-summary" id="wrong-summary"></div><div class="wrong-toolbar"><div><h2>待复习题目</h2><p id="wrong-count-label">错题会在这里等待你再次挑战</p></div><button id="practice-wrong" class="button button-primary">随机重练 <span>→</span></button></div><div class="wrong-list" id="wrong-list"></div></section>
 
         <section class="view" id="view-knowledge"><div class="page-intro knowledge-intro"><div><div class="eyebrow">KNOWLEDGE LIBRARY</div><h1>知识点库</h1><p class="lead">精选软件测试核心知识，按模块和章节查阅。</p></div><label class="button button-primary upload-button">＋ 上传 Markdown<input id="knowledge-upload" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden></label></div><div class="library-banner"><div class="library-icon">▤</div><div><b id="library-name">软件测试核心知识库（精选版）</b><small id="library-meta">精选自 zongjie.md 的测试知识 · 上传 Markdown 可补充</small></div><button id="reset-knowledge" class="text-button">恢复内置文档</button></div><div class="knowledge-layout"><aside class="topic-sidebar"><div class="topic-sidebar-title">知识目录 <span id="topic-count"></span></div><div id="topic-nav" class="topic-nav"></div></aside><article id="topic-content" class="topic-content"></article></div><p class="source-note">精选版知识文档保存在项目目录「知识点.md」。原始 zongjie.md 保持不变。上传的新文档会加入本地知识库。</p></section>
-
-        <section class="view" id="view-memo"><div class="page-intro"><div class="eyebrow">QUICK REVIEW</div><h1>模块速记手册</h1><p class="lead">考前快速回顾框架、关键概念与高频易混点。</p></div><div class="memo-layout"><aside class="memo-nav" id="memo-nav"></aside><div class="memo-content" id="memo-content"></div></div></section>
       </div>
       <footer class="footer"><span>测学 · 为自己的每一次进步留个记号</span><span>数据保存在本机浏览器</span></footer>
     </main>
