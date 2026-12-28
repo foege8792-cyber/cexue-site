@@ -18,6 +18,7 @@
         <button class="nav-item" data-view="interview"><span class="nav-icon">◉</span>情景模拟面试</button>
         <button class="nav-item" data-view="wrong"><span class="nav-icon">↻</span>错题复习 <span id="wrong-badge" class="nav-badge">0</span></button>
         <button class="nav-item" data-view="knowledge"><span class="nav-icon">▤</span>知识点</button>
+        <button class="nav-item" data-view="python"><span class="nav-icon">⌘</span>Python 编程</button>
       </nav>
       <div class="sidebar-bottom"><div class="local-note"><span class="local-dot"></span><div><b>本机浏览器缓存</b><small id="storage-label">进度只保存在此设备</small></div></div><button id="export-data" class="text-button">导出学习备份 <span>↗</span></button><button id="import-backup" class="text-button">导入学习备份 <span>＋</span></button></div>
     </aside>
@@ -57,6 +58,8 @@
 
         <section class="view" id="view-wrong"><div class="page-intro"><div class="eyebrow">REVIEW & REMEMBER</div><h1>错题复习</h1><p class="lead">把曾经卡住的地方，变成下一次的把握。</p></div><div class="wrong-summary" id="wrong-summary"></div><div class="wrong-toolbar"><div><h2>待复习题目</h2><p id="wrong-count-label">错题会在这里等待你再次挑战</p></div><button id="practice-wrong" class="button button-primary">随机重练 <span>→</span></button></div><div class="wrong-list" id="wrong-list"></div></section>
 
+        <section class="view" id="view-python"><div class="page-intro"><div class="eyebrow">PYTHON PRACTICE LAB</div><h1>Python 编程练习</h1><p class="lead">按课程知识逐题编程，覆盖数据结构、流程控制、函数、文件、正则、类对象与测试环境实践。</p></div><div id="python-practice-container"></div></section>
+
         <section class="view" id="view-knowledge"><div class="page-intro knowledge-intro"><div><div class="eyebrow">KNOWLEDGE LIBRARY</div><h1>知识点库</h1><p class="lead">精选软件测试核心知识，按模块和章节查阅。</p></div><label class="button button-primary upload-button">＋ 上传 Markdown<input id="knowledge-upload" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden></label></div><div class="library-banner"><div class="library-icon">▤</div><div><b id="library-name">软件测试核心知识库（精选版）</b><small id="library-meta">精选自 zongjie.md 的测试知识 · 上传 Markdown 可补充</small></div><button id="reset-knowledge" class="text-button">恢复内置文档</button></div><div class="knowledge-layout"><aside class="topic-sidebar"><div class="topic-sidebar-title">知识目录 <span id="topic-count"></span></div><div id="topic-nav" class="topic-nav"></div></aside><article id="topic-content" class="topic-content"></article></div><p class="source-note">精选版知识文档保存在项目目录「知识点.md」。原始 zongjie.md 保持不变。上传的新文档会加入本地知识库。</p></section>
       </div>
       <footer class="footer"><span>测学 · 为自己的每一次进步留个记号</span><span>数据保存在本机浏览器</span></footer>
@@ -70,7 +73,9 @@
   <script src="questions-new.js?v=20261216-q3"></script>
   <script src="questions-coverage.js?v=20261216-q3"></script>
   <script src="questions-mysql.js?v=20261221-lowercase"></script>
-  <script src="app.js?v=20261222-ui-v2"></script>
+  <script src="python-questions.js?v=20261229"></script>
+  <script src="python-practice.js?v=20261229"></script>
+  <script src="app.js?v=20261229-python"></script>
 </body>
 </html>
 

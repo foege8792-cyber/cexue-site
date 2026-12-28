@@ -1,9 +1,9 @@
 (() => {
   const MODULES = [
     '模块一：测试基础认知','模块二：流程、模型与文档','模块三：用例设计方法',
-    '模块四：工具与技能（SVN/Git/Linux/ROS2）','模块五：机器人行业专项','模块六：数据库与 MySQL'
+    '模块四：工具与技能（SVN/Git/Linux/ROS2）','模块五：机器人行业专项','模块六：数据库与 MySQL','模块七：Python 编程基础与测试实践'
   ];
-  const MODULE_SHORT = ['测试基础认知','流程、模型与文档','用例设计方法','工具与技能','机器人行业专项','数据库与 MySQL'];
+  const MODULE_SHORT = ['测试基础认知','流程、模型与文档','用例设计方法','工具与技能','机器人行业专项','数据库与 MySQL','Python 编程练习'];
 
   const INTERVIEW_SETS = [
     {title:'需求评审与测试设计',level:'初级 / 中级',duration:'约 10 分钟',intro:'你刚接手一个登录改版需求，需求只写了“支持手机号登录，操作简单”。产品希望本周提测。',rounds:[
@@ -49,7 +49,7 @@
       : [accurate,q.question,'\u8be5\u573a\u666f\u5e94\u5148\u786e\u8ba4\u9875\u9762\u63d0\u793a\uff0c\u518d\u6839\u636e\u7ed3\u679c\u51b3\u5b9a\u662f\u5426\u68c0\u67e5\u5176\u4ed6\u94fe\u8def\u3002','\u8be5\u8bf4\u6cd5\u7684\u9002\u7528\u8303\u56f4\u53d6\u51b3\u4e8e\u5b9e\u73b0\u65b9\u5f0f\uff0c\u9700\u6c42\u8981\u6c42\u53ef\u4f5c\u4e3a\u6b21\u8981\u53c2\u8003\u3002'];
     return {...q,type:'choice',question:'\u4ee5\u4e0b\u5173\u4e8e\u201c'+q.question+'\u201d\u7684\u5206\u6790\uff0c\u54ea\u9879\u66f4\u7b26\u5408\u6d4b\u8bd5\u4f9d\u636e\uff1f',options,answer:0,explanation:accurate+' \u8bf7\u7ed3\u5408\u9700\u6c42\u3001\u73af\u5883\u548c\u8bc1\u636e\u94fe\u8fdb\u884c\u9a8c\u8bc1\u3002'};
   }
-  function questionSet(){return [...(window.QUESTION_BANK||[]),...(window.EXTRA_QUESTION_BANK||[]),...(window.NEW_QUESTION_BANK||[]),...(window.COVERAGE_QUESTION_BANK||[]),...(window.MYSQL_QUESTION_BANK||[])].filter(q=>MODULES.includes(q.module)).map(normalizeLegacyQuestion)}
+  function questionSet(){return [...(window.QUESTION_BANK||[]),...(window.EXTRA_QUESTION_BANK||[]),...(window.NEW_QUESTION_BANK||[]),...(window.COVERAGE_QUESTION_BANK||[]),...(window.MYSQL_QUESTION_BANK||[]),...(window.PYTHON_QUESTION_BANK||[])].filter(q=>MODULES.includes(q.module)).map(normalizeLegacyQuestion)}
   function pruneRemovedModuleWrong(){const allowed=new Set(questionSet().map(q=>q.id)),old=data.wrong.length;data.wrong=data.wrong.filter(id=>allowed.has(id));return old!==data.wrong.length}
   function applyReadingScale(){
     // 手机使用独立的紧凑排版，桌面端继续遵循用户选择的字号。
@@ -77,7 +77,7 @@
   function balancedPick(pool,n){if(n<=0)return[];const typeTarget={choice:Math.round(n*.4),judge:Math.round(n*.2),multi:Math.round(n*.14),fill:Math.round(n*.16),short:0};typeTarget.short=n-typeTarget.choice-typeTarget.judge-typeTarget.multi-typeTarget.fill;const selected=[];for(const type of ['choice','judge','multi','fill','short']){const candidates=shuffle(pool.filter(q=>q.type===type));const take=Math.min(typeTarget[type],candidates.length);selected.push(...pickByModule(candidates,take))}if(selected.length<n){const remaining=shuffle(pool.filter(q=>!selected.some(s=>s.id===q.id)));selected.push(...pickByModule(remaining,n-selected.length))}return shuffle(selected)}
   function pickByModule(candidates,n){const groups=new Map();shuffle(candidates).forEach(q=>{if(!groups.has(q.module))groups.set(q.module,[]);groups.get(q.module).push(q)});const keys=shuffle([...groups.keys()]),out=[];while(out.length<n){let moved=false;for(const key of keys){const q=groups.get(key).shift();if(q){out.push(q);moved=true;if(out.length>=n)break}}if(!moved)break}return out}
 
-  function showView(name,label){activeView=name;$$('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${name}`));$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('#page-label').textContent=label||({home:'学习概览',practice:'开始练习',wrong:'错题复习',knowledge:'知识点',quiz:'正在练习',result:'练习结果',interview:'情景模拟面试'})[name]||'学习空间';window.scrollTo({top:0,behavior:'smooth'});if(name==='wrong')renderWrong();if(name==='knowledge')renderKnowledge();if(name==='interview')renderInterview()}
+  function showView(name,label){activeView=name;$$('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${name}`));$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('#page-label').textContent=label||({home:'学习概览',practice:'开始练习',wrong:'错题复习',knowledge:'知识点',python:'Python 编程',quiz:'正在练习',result:'练习结果',interview:'情景模拟面试'})[name]||'学习空间';window.scrollTo({top:0,behavior:'smooth'});if(name==='wrong')renderWrong();if(name==='knowledge')renderKnowledge();if(name==='interview')renderInterview();if(name==='python')renderPythonPractice()}
   function moduleOptions(){const s=$('#module-select');s.innerHTML=MODULES.map((m,i)=>`<option value="${safe(m)}">${String(i+1).padStart(2,'0')} · ${safe(MODULE_SHORT[i])}</option>`).join('')}
   function renderHomeModules(){const host=$('#home-modules');host.innerHTML=MODULES.map((m,i)=>{const count=questionSet().filter(q=>q.module===m).length;return `<button class="module-card" data-module="${safe(m)}"><span class="module-number">${String(i+1).padStart(2,'0')}</span><span class="module-info"><b>${safe(MODULE_SHORT[i])}</b><small>${count} 道练习题 · ${topicCountForModule(m)} 个知识章节</small></span><span class="module-arrow">→</span></button>`}).join('');host.querySelectorAll('[data-module]').forEach(b=>b.addEventListener('click',()=>{scope='module';$('#module-select').value=b.dataset.module;selectScope('module');showView('practice')}))}
   function renderStats(){const st=data.stats||DEFAULTS.stats;$('#stat-answered').textContent=st.answered||0;$('#stat-accuracy').textContent=st.objective?Math.round((st.correct||0)/st.objective*100):'—';$('#stat-accuracy-unit').textContent=st.objective?'%':'';$('#stat-wrong').textContent=data.wrong.length;$('#stat-modules').textContent=MODULES.length;$('#question-bank-total').textContent=questionSet().length}
@@ -164,6 +164,18 @@
 }
   function renderKnowledge(){const ts=topics(),nav=$('#topic-nav'),content=$('#topic-content');$('#library-name').textContent=data.knowledgeName||'软件测试知识体系总结';$('#library-meta').textContent=`${ts.filter(t=>t.level>=2).length} 个标题章节 · 本地知识库`;$('#topic-count').textContent=ts.filter(t=>t.level>=2).length;const viewTopics=ts.filter(t=>t.level>=2);nav.innerHTML=viewTopics.map((t,i)=>`<button class="${t.level>2?'subtopic':''} ${i===0?'active':''}" data-topic="${i}">${safe(t.title)}</button>`).join('');const display=(idx)=>{const t=viewTopics[idx]||viewTopics[0];if(!t)return;const start=ts.indexOf(t),next=ts.slice(start+1).find(x=>x.level<=t.level),end=next?ts.indexOf(next):ts.length;const merged=ts.slice(start,end).map(x=>x.lines.join('\n')).join('\n');content.innerHTML=renderMarkdown(merged);nav.querySelectorAll('[data-topic]').forEach(b=>b.classList.toggle('active',Number(b.dataset.topic)===idx))};nav.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>display(Number(b.dataset.topic)));if(viewTopics.length)display(0);else content.innerHTML='<div class="empty-state">文档中没有可显示的 Markdown 标题。</div>'}
 
+  let pythonPracticeIndex=0;
+  function renderPythonPractice(){
+    const host=$('#python-practice-container');
+    if(!host||!window.PYTHON_PRACTICE_TASKS)return;
+    const tasks=window.PYTHON_PRACTICE_TASKS,task=tasks[pythonPracticeIndex]||tasks[0];
+    host.innerHTML=`<div class="python-practice-layout"><aside class="python-task-list"><div class="panel-title"><span class="step-number">PY</span><div><h2>编程任务</h2><p>${tasks.length} 个任务，覆盖本阶段 Python 知识</p></div></div>${tasks.map((x,i)=>`<button class="python-task-item ${i===pythonPracticeIndex?'active':''}" data-python-task="${i}"><span>${String(i+1).padStart(2,'0')}</span><b>${safe(x.title)}</b><small>${safe(x.focus)}</small></button>`).join('')}</aside><article class="python-editor-card"><div class="python-task-head"><div><div class="eyebrow">${safe(task.focus)}</div><h2>${safe(task.title)}</h2></div><span class="python-progress">${pythonPracticeIndex+1} / ${tasks.length}</span></div><p class="python-prompt">${safe(task.prompt)}</p><label class="python-label">编辑代码</label><textarea id="python-code-editor" class="python-code-editor" spellcheck="false">${safe(task.starter)}</textarea><div class="python-actions"><button class="button button-primary" id="python-show-solution">查看参考实现</button><button class="button button-outline" id="python-reset-code">恢复模板</button><button class="button button-outline" id="python-next-task">下一个任务</button></div><div id="python-solution" class="python-solution hidden"><h3>参考实现</h3><pre>${safe(task.solution)}</pre><h3>自测建议</h3><pre>${safe(task.tests)}</pre></div></article></div>`;
+    host.querySelectorAll('[data-python-task]').forEach(b=>b.onclick=()=>{pythonPracticeIndex=Number(b.dataset.pythonTask);renderPythonPractice()});
+    $('#python-show-solution').onclick=()=>$('#python-solution').classList.toggle('hidden');
+    $('#python-reset-code').onclick=()=>{$('#python-code-editor').value=task.starter};
+    $('#python-next-task').onclick=()=>{pythonPracticeIndex=(pythonPracticeIndex+1)%tasks.length;renderPythonPractice()};
+  }
+
   let interviewSession=null;
   function renderInterview(){
     const host=$('#interview-container');
@@ -212,7 +224,7 @@
     $('#export-data').onclick=exportBackup;$('#import-backup').onclick=()=>$('#backup-upload').click();$('#backup-upload').onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value=''};$('#knowledge-upload').onchange=e=>{if(e.target.files[0])uploadKnowledge(e.target.files[0]);e.target.value=''};$('#reset-knowledge').onclick=()=>{data.knowledge=null;data.knowledgeName=null;persist();renderKnowledge();renderHomeModules();toast('已恢复项目内置知识文档')};
     $('#font-smaller').onclick=()=>changeReadingScale(-.1);$('#font-larger').onclick=()=>changeReadingScale(.1);
     $('#theme-toggle').onclick=toggleTheme;
-    $('#custom-count').value='';setQuantity(30);selectScope('mixed');renderKnowledge();
+    $('#custom-count').value='';setQuantity(30);selectScope('mixed');renderKnowledge();renderPythonPractice();
     dbReady.then(db=>{if(!db)return;const tx=db.transaction('state','readonly'),request=tx.objectStore('state').get('main');request.onsuccess=()=>{if(request.result?.value&&!localStorage.getItem(STORE)){data={...structuredClone(DEFAULTS),...request.result.value};if(pruneRemovedModuleWrong())try{localStorage.setItem(STORE,JSON.stringify(data))}catch{}renderStats();renderWrongBadge();renderHomeModules();renderWrong();renderKnowledge()}else writeLocalDatabase()};request.onerror=()=>writeLocalDatabase()});
   }
   init();
