@@ -1,9 +1,9 @@
-﻿const CACHE_NAME = 'cexue-offline-v4';
+﻿const CACHE_NAME = 'cexue-offline-v5';
 const APP_SHELL = [
   './',
   './index.html',
-  './styles.css?v=20261229-python',
-  './knowledge.js?v=20261229-python',
+  './styles.css?v=20261229-python-practice2',
+  './knowledge.js?v=20261229-python-practice2',
   './questions.js?v=20261216-q3',
   './questions-extra.js?v=20261216-q3',
   './questions-new.js?v=20261216-q3',
@@ -11,7 +11,7 @@ const APP_SHELL = [
   './questions-mysql.js?v=20261221-lowercase',
   './python-questions.js?v=20261229',
   './python-practice.js?v=20261229',
-  './app.js?v=20261229-python'
+  './app.js?v=20261229-python-practice2'
 ];
 
 self.addEventListener('install', event => {
