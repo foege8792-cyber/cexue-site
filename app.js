@@ -41,14 +41,7 @@
   function moduleIndex(name){const idx=MODULES.indexOf(name);return idx<0?0:idx}
   function shortModule(name){const idx=moduleIndex(name);return MODULE_SHORT[idx]||name.replace(/^模块\d+[：:]\s*/, '')}
   function typeLabel(type){return ({choice:'单选题',judge:'判断题',multi:'多选题',fill:'填空题',short:'简答题'})[type]||'练习题'}
-  function normalizeLegacyQuestion(q){
-    if(q.type!=='judge')return q;
-    const accurate=q.explanation||'\u8bf7\u7ed3\u5408\u9700\u6c42\u3001\u73af\u5883\u3001\u6570\u636e\u548c\u5b9e\u9645\u7ed3\u679c\u8fdb\u884c\u5224\u65ad\u3002';
-    const options=q.answer
-      ? [q.question,'\u8be5\u5224\u65ad\u9700\u8981\u66f4\u591a\u8bc1\u636e\u624d\u80fd\u6210\u7acb\uff0c\u5f53\u524d\u73b0\u8c61\u672c\u8eab\u4e0d\u8db3\u4ee5\u652f\u6301\u7ed3\u8bba\u3002','\u8be5\u573a\u666f\u4e3b\u8981\u4f9d\u8d56\u9875\u9762\u6837\u5f0f\u4e0e\u64cd\u4f5c\u987a\u5e8f\u6765\u5224\u65ad\uff0c\u4e1a\u52a1\u7ed3\u679c\u53ef\u6682\u4e0d\u7eb3\u5165\u3002','\u8be5\u7ed3\u8bba\u6765\u81ea\u5355\u6b21\u6267\u884c\u73b0\u8c61\uff0c\u63a5\u53e3\u3001\u65e5\u5fd7\u548c\u6570\u636e\u72b6\u6001\u4e0d\u5728\u5224\u65ad\u8303\u56f4\u5185\u3002']
-      : [accurate,q.question,'\u8be5\u573a\u666f\u5e94\u5148\u786e\u8ba4\u9875\u9762\u63d0\u793a\uff0c\u518d\u6839\u636e\u7ed3\u679c\u51b3\u5b9a\u662f\u5426\u68c0\u67e5\u5176\u4ed6\u94fe\u8def\u3002','\u8be5\u8bf4\u6cd5\u7684\u9002\u7528\u8303\u56f4\u53d6\u51b3\u4e8e\u5b9e\u73b0\u65b9\u5f0f\uff0c\u9700\u6c42\u8981\u6c42\u53ef\u4f5c\u4e3a\u6b21\u8981\u53c2\u8003\u3002'];
-    return {...q,type:'choice',question:'\u4ee5\u4e0b\u5173\u4e8e\u201c'+q.question+'\u201d\u7684\u5206\u6790\uff0c\u54ea\u9879\u66f4\u7b26\u5408\u6d4b\u8bd5\u4f9d\u636e\uff1f',options,answer:0,explanation:accurate+' \u8bf7\u7ed3\u5408\u9700\u6c42\u3001\u73af\u5883\u548c\u8bc1\u636e\u94fe\u8fdb\u884c\u9a8c\u8bc1\u3002'};
-  }
+  function normalizeLegacyQuestion(q){ return q; }
   function questionSet(){return [...(window.QUESTION_BANK||[]),...(window.EXTRA_QUESTION_BANK||[]),...(window.NEW_QUESTION_BANK||[]),...(window.COVERAGE_QUESTION_BANK||[]),...(window.MYSQL_QUESTION_BANK||[]),...(window.PYTHON_QUESTION_BANK||[])].filter(q=>MODULES.includes(q.module)).map(normalizeLegacyQuestion)}
   function pruneRemovedModuleWrong(){const allowed=new Set(questionSet().map(q=>q.id)),old=data.wrong.length;data.wrong=data.wrong.filter(id=>allowed.has(id));return old!==data.wrong.length}
   function applyReadingScale(){
@@ -128,7 +121,7 @@
   const lines=String(md||'').replace(/\r/g,'').split('\n');
   let html='',ul=false,ol=false,table=false,quote=false,code=false,codeLines=[];
   const closeLists=()=>{if(ul){html+='</ul>';ul=false}if(ol){html+='</ol>';ol=false}};
-  const closeTable=()=>{if(table){html+='</tbody></table>';table=false}};
+  const closeTable=()=>{if(table){html+='</tbody></table></div>';table=false}};
   const closeQuote=()=>{if(quote){html+='</blockquote>';quote=false}};
   const closeCode=()=>{if(code){html+='<pre><code>'+safe(codeLines.join('\n'))+'</code></pre>';code=false;codeLines=[]}};
   for(const raw of lines){
@@ -144,9 +137,10 @@
     if(hm){closeLists();closeTable();closeQuote();const n=Math.min(6,Number(hm[1].length));html+='<h'+n+'>'+markdownInline(hm[2])+'</h'+n+'>';continue}
     if(/^\s*\|/.test(line)){
       closeLists();closeQuote();
-      if(/\|?\s*:?-{3,}/.test(line))continue;
-      const cells=line.replace(/^\|/,'').replace(/\|$/,'').split('|').map(x=>x.trim());
-      if(!table){html+='<table><thead><tr>'+cells.map(c=>'<th>'+markdownInline(c)+'</th>').join('')+'</tr></thead><tbody>';table=true}
+      const row=line.trim().replace(/^\|/,'').replace(/\|$/,'');let cells=[],cell='',inCode=false;
+      for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='`')inCode=!inCode;if(ch==='|'&&!inCode){cells.push(cell.trim());cell=''}else cell+=ch}cells.push(cell.trim());
+      if(cells.length&&cells.every(c=>/^:?-{3,}:?$/.test(c)))continue;
+      if(!table){html+='<div class="topic-table-scroll"><table><thead><tr>'+cells.map(c=>'<th>'+markdownInline(c)+'</th>').join('')+'</tr></thead><tbody>';table=true}
       else html+='<tr>'+cells.map(c=>'<td>'+markdownInline(c)+'</td>').join('')+'</tr>';
       continue;
     }
@@ -162,7 +156,21 @@
   }
   closeCode();closeLists();closeTable();closeQuote();return html;
 }
-  function renderKnowledge(){const ts=topics(),nav=$('#topic-nav'),content=$('#topic-content');$('#library-name').textContent=data.knowledgeName||'软件测试知识体系总结';$('#library-meta').textContent=`${ts.filter(t=>t.level>=2).length} 个标题章节 · 本地知识库`;$('#topic-count').textContent=ts.filter(t=>t.level>=2).length;const viewTopics=ts.filter(t=>t.level>=2);nav.innerHTML=viewTopics.map((t,i)=>`<button class="${t.level>2?'subtopic':''} ${i===0?'active':''}" data-topic="${i}">${safe(t.title)}</button>`).join('');const display=(idx)=>{const t=viewTopics[idx]||viewTopics[0];if(!t)return;const start=ts.indexOf(t),next=ts.slice(start+1).find(x=>x.level<=t.level),end=next?ts.indexOf(next):ts.length;const merged=ts.slice(start,end).map(x=>x.lines.join('\n')).join('\n');content.innerHTML=renderMarkdown(merged);nav.querySelectorAll('[data-topic]').forEach(b=>b.classList.toggle('active',Number(b.dataset.topic)===idx))};nav.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>display(Number(b.dataset.topic)));if(viewTopics.length)display(0);else content.innerHTML='<div class="empty-state">文档中没有可显示的 Markdown 标题。</div>'}
+  function renderKnowledge(){
+    const ts=topics(),nav=$('#topic-nav'),content=$('#topic-content'),searchInput=$('#knowledge-search-input'),searchResults=$('#knowledge-search-results'),searchCount=$('#knowledge-search-count');
+    $('#library-name').textContent=data.knowledgeName||'软件测试知识体系总结';
+    $('#library-meta').textContent=ts.filter(t=>t.level>=2).length+' 个标题章节 · 本地知识库';
+    $('#topic-count').textContent=ts.filter(t=>t.level>=2).length;
+    const viewTopics=ts.filter(t=>t.level>=2);
+    const sectionText=(topic)=>{const start=ts.indexOf(topic),next=ts.slice(start+1).find(x=>x.level<=topic.level),end=next?ts.indexOf(next):ts.length;return ts.slice(start,end).map(x=>x.lines.join('\n')).join('\n')};
+    const renderTopic=(idx)=>{const topic=viewTopics[idx]||viewTopics[0];if(!topic)return;content.innerHTML=renderMarkdown(sectionText(topic));nav.querySelectorAll('[data-topic]').forEach(button=>button.classList.toggle('active',Number(button.dataset.topic)===idx));content.scrollTop=0};
+    nav.innerHTML=viewTopics.map((topic,i)=>'<button class="'+(topic.level>2?'subtopic ':'')+(i===0?'active':'')+'" data-topic="'+i+'">'+safe(topic.title)+'</button>').join('');
+    nav.querySelectorAll('[data-topic]').forEach(button=>button.onclick=()=>renderTopic(Number(button.dataset.topic)));
+    const highlightFirst=(term)=>{if(!term)return;const walker=document.createTreeWalker(content,window.NodeFilter.SHOW_TEXT);let node,hit=null;while((node=walker.nextNode())){const index=node.nodeValue.toLocaleLowerCase().indexOf(term.toLocaleLowerCase());if(index<0)continue;const fragment=document.createDocumentFragment();fragment.append(document.createTextNode(node.nodeValue.slice(0,index)));hit=document.createElement('mark');hit.className='knowledge-hit';hit.textContent=node.nodeValue.slice(index,index+term.length);fragment.append(hit,document.createTextNode(node.nodeValue.slice(index+term.length)));node.parentNode.replaceChild(fragment,node);break}if(hit)hit.scrollIntoView({block:'center',behavior:'smooth'})};
+    const updateSearch=()=>{if(!searchInput||!searchResults||!searchCount)return;const query=searchInput.value.trim();if(!query){searchResults.innerHTML='';searchResults.classList.add('hidden');searchCount.textContent='输入关键词后可定位到对应章节';return}const matches=[];viewTopics.forEach((topic,index)=>{const text=sectionText(topic),at=text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase());if(at<0)return;const flat=text.replace(/\s+/g,' ').trim(),pos=flat.toLocaleLowerCase().indexOf(query.toLocaleLowerCase()),from=Math.max(0,pos-42),to=Math.min(flat.length,pos+query.length+76);matches.push({index,title:topic.title,snippet:(from?'…':'')+flat.slice(from,to)+(to<flat.length?'…':'')})});searchCount.textContent=matches.length?'找到 '+matches.length+' 个匹配章节':'没有找到匹配内容';searchResults.innerHTML=matches.slice(0,80).map((match,i)=>'<button type="button" class="knowledge-search-result" data-search-result="'+i+'"><b>'+safe(match.title)+'</b><span>'+safe(match.snippet)+'</span></button>').join('');searchResults.classList.toggle('hidden',!matches.length);searchResults.querySelectorAll('[data-search-result]').forEach(button=>button.onclick=()=>{const match=matches[Number(button.dataset.searchResult)];renderTopic(match.index);highlightFirst(query)})};
+    if(searchInput)searchInput.oninput=updateSearch;
+    if(viewTopics.length)renderTopic(0);else content.innerHTML='<div class="empty-state">文档中没有可显示的 Markdown 标题。</div>';
+  }
 
   let pythonPracticeIndex=0;
   const pythonPracticeDrafts={};
